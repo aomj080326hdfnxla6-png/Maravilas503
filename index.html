@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Las 7 Maravillas del Mundo</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    background: #000;
+    color: #fff;
+}
+a { color: #fff; text-decoration: none; }
+
+/* Top-bar */
+#top-bar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 50px;
+    background:#000;
+    position:fixed;
+    width:100%;
+    top:0;
+    z-index:1000;
+    border-bottom: 2px solid #800080;
+}
+.btn {
+    padding:10px 20px;
+    background:#800080;
+    color:#fff;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+}
+.btn:hover {
+    background:#a040ff;
+}
+
+.container {
+    width:90%;
+    margin:auto;
+    padding:120px 20px 20px 20px;
+}
+
+#main-title {
+    text-align:center;
+    font-size:3em;
+    color:#a040ff;
+    font-family: 'Verdana', sans-serif;
+    margin-top:120px;
+    margin-bottom:40px;
+}
+
+nav {
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    margin-bottom:40px;
+    font-size:1.2em;
+    font-weight:bold;
+}
+nav a:hover { color:#a040ff; }
+
+/* Cards */
+.cards {
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:20px;
+}
+.card {
+    background:#111;
+    border-radius:10px;
+    box-shadow:0 3px 6px rgba(0,0,0,0.5);
+    padding:15px;
+    text-align:center;
+}
+.card img {
+    width:100%;
+    height:200px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+/* MODALES */
+.modal {
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.8);
+    justify-content:center;
+    align-items:center;
+    z-index:2000;
+}
+.modal-box {
+    background:#111;
+    padding:20px;
+    width:300px;
+    border-radius:10px;
+    color:#fff;
+    position:relative;
+}
+.modal-box input {
+    width:100%;
+    padding:8px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:5px;
+}
+.close-btn {
+    position:absolute;
+    top:8px;
+    right:12px;
+    font-size:22px;
+    cursor:pointer;
+    color:#fff;
+}
+
+/* Panel Admin */
+#adminPanel {
+    display:none;
+    position:fixed;
+    top:80px;
+    right:20px;
+    background:#111;
+    padding:20px;
+    border-radius:10px;
+    width:300px;
+    box-shadow:0 0 15px #800080;
+    z-index:1500;
+}
+
+/* Panel Cuenta */
+#cuentaPanel {
+    display:none;
+    position:fixed;
+    top:100px;
+    left:20px;
+    width:300px;
+    background:#111;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 15px #a040ff;
+    z-index:1500;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Top Bar -->
+<div id="top-bar">
+    <button onclick="openAdminOptions()" class="btn">Admin</button>
+    <div style="color:#a040ff; font-size:1.5em; font-weight:bold;"></div>
+    
+    <button onclick="openLoginCliente()" class="btn" id="btnLogin">Iniciar Sesión</button>
+    <button id="btnLogout" onclick="logout()" class="btn" style="display:none;">Cerrar Sesión</button>
+</div>
+
+<!-- Título -->
+<div id="main-title">Las 7 Maravillas del Mundo Moderno</div>
+
+<!-- Nav -->
+<nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#ubicaciones">Ubicaciones</a>
+    <a href="javascript:void(0)" id="navControl" style="display:none;" onclick="toggleAdminPanel()">Control</a>
+    <a href="javascript:void(0)" id="navCuenta" style="display:none;" onclick="openCuenta()">Cuenta</a>
+</nav>
+
+<!-- Sección principal -->
+<div class="container" id="inicio">
+    <h2>Introducción</h2>
+    <p>
+        Las 7 maravillas del mundo se dividen en antigüedad y era moderna,
+        siendo estas últimas elegidas por votación global.
+    </p>
+
+    <h2>Maravillas</h2>
+    <div class="cards" id="maravillasContainer"></div>
+
+    <!-- PANEL ADMIN -->
+    <div id="adminPanel">
+        <span class="close-btn" onclick="toggleAdminPanel()">✕</span>
+        <h2>Panel Admin</h2>
+        <h3>Agregar Maravilla</h3>
+        <input type="text" id="addNombre" placeholder="Nombre">
+        <input type="text" id="addDesc" placeholder="Descripción">
+        <input type="text" id="addImg" placeholder="URL de imagen">
+        <button class="btn" onclick="agregarMaravilla()">Agregar</button>
+
+        <h3>Eliminar Maravilla</h3>
+        <input type="text" id="deleteNombre" placeholder="Nombre exacto">
+        <button class="btn" onclick="eliminarMaravilla()">Eliminar</button>
+    </div>
+</div>
+
+<!-- PANEL CUENTA -->
+<div id="cuentaPanel">
+    <span class="close-btn" onclick="openCuenta()">✕</span>
+    <div style="text-align:center;">
+        <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png"
+             style="width:100px; height:100px; border-radius:50%;">
+    </div>
+
+    <h2 style="text-align:center; color:#a040ff;">Mi Cuenta</h2>
+
+    <p><strong>Usuario:</strong> <span id="cuentaUsuario"></span></p>
+    <p><strong>Rol:</strong> <span id="cuentaRol"></span></p>
+
+    <button class="btn" style="width:100%; margin-top:15px;" onclick="logout()">Cerrar Sesión</button>
+</div>
+
+<!-- Ubicaciones -->
+<div class="container" id="ubicaciones">
+    <h2>Ubicaciones</h2>
+    <div class="cards" id="ubicacionesContainer"></div>
+</div>
+
+<!-- Modales -->
+<div id="loginModal" class="modal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModals()">✕</span>
+        <h3>Iniciar Sesión</h3>
+        <input type="hidden" id="tipoLogin">
+        <input type="text" id="loginUsuario" placeholder="Usuario">
+        <input type="password" id="loginPassword" placeholder="Contraseña">
+        <button class="btn" onclick="login()">Entrar</button>
+        <button class="btn" onclick="openRegister()">Registrar</button>
+    </div>
+</div>
+
+<div id="registerModal" class="modal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModals()">✕</span>
+        <h3>Registrar Usuario</h3>
+        <input type="text" id="regUsuario" placeholder="Nuevo usuario">
+        <input type="password" id="regPassword" placeholder="Contraseña">
+        <button class="btn" onclick="registrar()">Registrar</button>
+    </div>
+</div>
+
+<div id="adminOptionsModal" class="modal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModals()">✕</span>
+        <h3>Opciones Admin</h3>
+        <button class="btn" onclick="openLoginAdmin()">Iniciar Sesión Admin</button>
+        <button class="btn" onclick="openRegisterAdmin()">Registrar Admin</button>
+    </div>
+</div>
+
+<div id="registerAdminModal" class="modal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModals()">✕</span>
+        <h3>Registrar Admin</h3>
+        <input type="text" id="regAdminUsuario" placeholder="Usuario Admin">
+        <input type="password" id="regAdminPassword" placeholder="Contraseña">
+        <button class="btn" onclick="registrarAdmin()">Registrar</button>
+    </div>
+</div>
+
+<script>
+// ************* CARGAR DATA ***************
+function cargarMaravillas() {
+    fetch("lista_maravillas.php")
+    .then(res => res.json())
+    .then(data => {
+        maravillasContainer.innerHTML = "";
+        data.forEach(m => {
+            maravillasContainer.innerHTML += `
+                <div class="card">
+                    <img src="${m.imagen_url}">
+                    <h3>${m.nombre}</h3>
+                    <p>${m.descripcion}</p>
+                </div>
+            `;
+        });
+    });
+}
+cargarMaravillas();
+
+function cargarUbicaciones() {
+    fetch("lista_ubicaciones.php")
+    .then(res => res.json())
+    .then(data => {
+        ubicacionesContainer.innerHTML = "";
+        data.forEach(u => {
+            ubicacionesContainer.innerHTML += `
+                <div class="card">
+                    <img src="${u.imagen_url}">
+                    <h3>${u.nombre}</h3>
+                    <p>${u.descripcion}</p>
+                </div>
+            `;
+        });
+    });
+}
+cargarUbicaciones();
+
+function closeModals(){
+    loginModal.style.display="none";
+    registerModal.style.display="none";
+    adminOptionsModal.style.display="none";
+    registerAdminModal.style.display="none";
+}
+
+// ************* SESIONES ***************
+window.onload = function(){
+    actualizarSesion();
+};
+
+function actualizarSesion(){
+    fetch("check_session.php")
+    .then(r => r.json())
+    .then(data => {
+        if(data.estado === "none"){
+            btnLogin.style.display="inline-block";
+            btnLogout.style.display="none";
+            navCuenta.style.display="none";
+            navControl.style.display="none";
+            adminPanel.style.display="none";
+            return;
+        }
+
+        btnLogin.style.display="none";
+        btnLogout.style.display="inline-block";
+        navCuenta.style.display="inline-block";
+
+        cuentaUsuario.textContent = data.usuario;
+        cuentaRol.textContent = data.rol;
+
+        if(data.rol === "admin"){
+            navControl.style.display="inline-block";
+        } else {
+            navControl.style.display="none";
+        }
+    });
+}
+
+function logout(){
+    fetch("logout.php")
+    .then(r => r.text())
+    .then(d => {
+        if(d === "ok"){
+            alert("Sesión cerrada");
+            adminPanel.style.display="none";
+            cuentaPanel.style.display="none";
+            btnLogin.style.display="inline-block";
+            btnLogout.style.display="none";
+            navCuenta.style.display="none";
+            navControl.style.display="none";
+            actualizarSesion();
+        }
+    });
+}
+
+// ************* LOGIN / REGISTRO ***************
+function openLoginCliente(){
+    closeModals();
+    tipoLogin.value="cliente";
+    loginModal.style.display="flex";
+}
+
+function openLoginAdmin(){
+    closeModals();
+    tipoLogin.value="admin";
+    loginModal.style.display="flex";
+}
+
+function openRegister(){
+    closeModals();
+    registerModal.style.display="flex";
+}
+
+function openAdminOptions(){
+    closeModals();
+    adminOptionsModal.style.display="flex";
+}
+
+function openRegisterAdmin(){
+    closeModals();
+    registerAdminModal.style.display="flex";
+}
+
+function login(){
+    let formData = new FormData();
+    formData.append("usuario", loginUsuario.value);
+    formData.append("password", loginPassword.value);
+    formData.append("tipo", tipoLogin.value);
+
+    fetch("login.php", {method:"POST", body:formData})
+    .then(r=>r.text())
+    .then(res=>{
+        if(res === "usuario" || res === "admin"){
+            alert("Bienvenido " + res);
+            closeModals();
+            actualizarSesion();
+        } else {
+            alert("Credenciales incorrectas");
+        }
+    });
+}
+
+function registrar(){
+    let fd = new FormData();
+    fd.append("usuario", regUsuario.value);
+    fd.append("password", regPassword.value);
+
+    fetch("registro.php",{method:"POST", body:fd})
+    .then(r=>r.text())
+    .then(d=>{
+        if(d==="ok"){ alert("Registrado"); closeModals(); }
+        else if(d==="existe"){ alert("Usuario ya existe"); }
+    });
+}
+
+function registrarAdmin(){
+    let fd = new FormData();
+    fd.append("usuario", regAdminUsuario.value);
+    fd.append("password", regAdminPassword.value);
+
+    fetch("registro_admin.php",{method:"POST", body:fd})
+    .then(r=>r.text())
+    .then(d=>{
+        if(d==="ok"){ alert("Admin registrado"); closeModals(); }
+        else if(d==="existe"){ alert("Admin ya existe"); }
+    });
+}
+
+// ************* PANEL CUENTA ***************
+function openCuenta(){
+    cuentaPanel.style.display =
+        (cuentaPanel.style.display === "none" || cuentaPanel.style.display === "")
+        ? "block"
+        : "none";
+}
+
+// ************* PANEL CONTROL / ADMIN ***************
+function toggleAdminPanel(){
+    adminPanel.style.display =
+        (adminPanel.style.display === "none" || adminPanel.style.display === "")
+        ? "block"
+        : "none";
+}
+
+// ************* AGREGAR / ELIMINAR MARAVILLAS ***************
+function agregarMaravilla(){
+    let fd = new FormData();
+    fd.append("nombre", addNombre.value);
+    fd.append("descripcion", addDesc.value);
+    fd.append("imagen", addImg.value);
+
+    fetch("agregar_maravilla.php",{method:"POST",body:fd})
+    .then(r=>r.text())
+    .then(d=>{
+        if(d==="ok"){ alert("Maravilla agregada"); cargarMaravillas(); }
+        else alert("Error");
+    });
+}
+
+function eliminarMaravilla(){
+    let fd = new FormData();
+    fd.append("nombre", deleteNombre.value);
+
+    fetch("eliminar_maravilla.php",{method:"POST",body:fd})
+    .then(r=>r.text())
+    .then(d=>{
+        if(d==="ok"){ alert("Eliminada"); cargarMaravillas(); }
+        else alert("No encontrada");
+    });
+}
+</script>
+</body>
+</html>
